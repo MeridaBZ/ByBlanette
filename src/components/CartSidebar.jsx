@@ -2,10 +2,16 @@ import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
 import { useNavigate } from "react-router-dom";
 import "../styles/styles.css";
+import { AuthContext } from "../context/AuthContext";
 
 export const CartSidebar = ({ abierto, onClose }) => {
+  const { user } = useContext(AuthContext);
+
   const { carrito, eliminarProducto, total } = useContext(CartContext);
   const navigate = useNavigate();
+
+  // SI NO HAY USUARIO → NO MOSTRAR EL SIDEBAR
+  if (!user) return null;
 
   return (
     <div className={`cart-sidebar ${abierto ? "active" : ""}`}>
@@ -15,6 +21,7 @@ export const CartSidebar = ({ abierto, onClose }) => {
           &times;
         </button>
       </div>
+
       <div className="cart-items">
         {carrito.length === 0 ? (
           <p className="empty-cart">Tu carrito está vacío.</p>
@@ -38,11 +45,13 @@ export const CartSidebar = ({ abierto, onClose }) => {
           ))
         )}
       </div>
+
       <div className="cart-footer">
         <div className="cart-total">
           <span>Total:</span>
           <span>${total.toFixed(2)}</span>
         </div>
+
         <button
           className="checkout-btn"
           disabled={carrito.length === 0}

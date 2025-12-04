@@ -1,17 +1,30 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
+import { AuthContext } from "./AuthContext";
 
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [carrito, setCarrito] = useState(() => {
-    return JSON.parse(localStorage.getItem("carrito")) || [];
-  });
+  const { user } = useContext(AuthContext);
 
-  const [descuentoActivo, setDescuentoActivo] = useState(false);
+  const getCartKey = () => {
+    if (!user) return "carrito_guest";
+    return `carrito_${user.email}`;
+  };
+
+  // CARGAR CARRITO SEGÚN EL USUARIO
+  const [carrito, setCarrito] = useState([]);
 
   useEffect(() => {
-    localStorage.setItem("carrito", JSON.stringify(carrito));
-  }, [carrito]);
+    const key = getCartKey();
+    const stored = JSON.parse(localStorage.getItem(key)) || [];
+    setCarrito(stored);
+  }, [user]);
+
+  // GUARDAR CARRITO SEGÚN EL USUARIO
+  useEffect(() => {
+    const key = getCartKey();
+    localStorage.setItem(key, JSON.stringify(carrito));
+  }, [carrito, user]);
 
   const agregarProducto = (producto) => {
     setCarrito((prev) => {
@@ -39,7 +52,9 @@ export const CartProvider = ({ children }) => {
     );
   };
 
-  const vaciarCarrito = () => setCarrito([]);
+  const vaciarCarrito = () => {
+    setCarrito([]);
+  };
 
   const total = carrito.reduce((acc, item) => acc + item.price * item.cantidad, 0);
 
@@ -51,9 +66,7 @@ export const CartProvider = ({ children }) => {
         eliminarProducto,
         actualizarCantidad,
         vaciarCarrito,
-        total,
-        descuentoActivo,
-        setDescuentoActivo
+        total
       }}
     >
       {children}

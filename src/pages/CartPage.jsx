@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { CartContext } from "../context/CartContext";
 
-export const CartPage = () => {
+const CartPage = () => {
   const {
     carrito,
     actualizarCantidad,
@@ -95,3 +95,5 @@ export const CartPage = () => {
     </main>
   );
 };
+
+export default CartPage;

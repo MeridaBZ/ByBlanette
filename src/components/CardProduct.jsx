@@ -1,8 +1,14 @@
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
+import { toast } from "react-toastify";
 
 const CardProduct = ({ producto, onAgregar }) => {
+  const handleClick = () => {
+    onAgregar(producto);
+    toast.success("Producto agregado al carrito 🛒");
+  };
+
   const { carrito } = useContext(CartContext);
 
   const formatoPrecio = (precio) =>
@@ -19,7 +25,11 @@ const CardProduct = ({ producto, onAgregar }) => {
     <Link to={`/products/${producto.id}`} className="card-link">
       <article className="products" data-id={producto.id}>
         <div className="imgBox">
-          <img src={producto.image} alt={producto.title} className="itemOferta" />
+          <img
+            src={producto.image}
+            alt={producto.title}
+            className="itemOferta"
+          />
         </div>
         <div className="DatosBox">
           <h4>{producto.title}</h4>
@@ -34,7 +44,10 @@ const CardProduct = ({ producto, onAgregar }) => {
             className="comprar"
             onClick={(e) => {
               e.preventDefault();
-              onAgregar(producto);
+              if (!agregado) {
+                onAgregar(producto);
+                toast.success("Producto agregado al carrito 🛒");
+              }
             }}
           >
             {agregado ? "EN CARRITO" : "COMPRAR"}
